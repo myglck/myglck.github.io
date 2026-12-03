@@ -168,6 +168,7 @@ function monthHtml(u, m, isCons) {
   }
   const thr = x.thr, hl = isCons || !D.aggregate;
   const top = `<p class="sum"><b>${esc(mName(m))}</b>${x.held != null ? ` · ${esc(x.held)} class${x.held === 1 ? '' : 'es'} held` : ''}<br><small>Published ${esc(when(x.at))} by ${esc(x.by)}</small></p>
+    ${x.note ? `<p class="warn">${esc(x.note)}</p>` : ''}
     ${x.changed ? `<p class="warn">The attendance was corrected after this was published. ${isCons ? 'The Class Teacher' : 'The faculty'} will publish it again.</p>` : ''}`;
   const rows = x.rows.map((r, i) => {
     const id = 'm' + i, b = hl ? band(r[4], thr) : '', isOpen = open.has(id);
