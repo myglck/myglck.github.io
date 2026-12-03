@@ -117,7 +117,7 @@ function listHtml() {
   const row = (v, code, name, who, u) => {
     const on = live(u), st = on ? upto(u) : 'Not published yet', l = lastUpd(u);
     return `<li><button class="srow${on ? '' : ' off'}" data-v="${v}"><span class="sc">${esc(code)}${l && isNew(l.at) ? '<b class="new">New</b>' : ''}</span><span class="sn">${esc(name)}</span>
-      ${who ? `<span class="sf">${esc(who)}</span>` : ''}<span class="ss">${on ? '<i class="ok" aria-hidden="true">✓</i>' : ''}${esc(st)}${u.pub && u.pub.changed ? ' · being corrected' : ''}</span>
+      ${who ? `<span class="sf">${esc(who)}</span>` : ''}<span class="ss">${on ? '<i class="ok" aria-hidden="true">✓</i>' : ''}${esc(st)}${v !== 'cons' && u.pub && u.pub.changed ? ' · being corrected' : ''}</span>
       ${l ? `<span class="su">Updated ${esc(when(l.at))} · ${esc(l.what)}</span>` : ''}</button></li>`;
   };
   // The latest updates first; subjects with nothing published after them, in code order.
@@ -133,6 +133,8 @@ function listHtml() {
 
 /* ---------- One subject or Consolidated ---------- */
 
+// When it was first published, and when it was last updated (the same time: only "Published").
+const pubd = x => `${esc(when(x.first || x.at))} by ${esc(x.by)}${x.first && x.first !== x.at ? ` · Last updated ${esc(when(x.at))}` : ''}`;
 function detailHtml() {
   const u = unit(view), isCons = view === 'cons';
   const codes = [`<button class="back" data-v="list">← All subjects</button>`]
@@ -167,9 +169,9 @@ function monthHtml(u, m, isCons) {
     return notYet(u, m, isCons);
   }
   const thr = x.thr, hl = isCons || !D.aggregate;
-  const top = `<p class="sum"><b>${esc(mName(m))}</b>${x.held != null ? ` · ${esc(x.held)} class${x.held === 1 ? '' : 'es'} held` : ''}<br><small>Published ${esc(when(x.at))} by ${esc(x.by)}</small></p>
+  const top = `<p class="sum"><b>${esc(mName(m))}</b>${x.held != null ? ` · ${esc(x.held)} class${x.held === 1 ? '' : 'es'} held` : ''}<br><small>Published ${pubd(x)}</small></p>
     ${x.note ? `<p class="warn">${esc(x.note)}</p>` : ''}
-    ${x.changed ? `<p class="warn">The attendance was corrected after this was published. ${isCons ? 'The Class Teacher' : 'The faculty'} will publish it again.</p>` : ''}`;
+    ${x.changed && !isCons ? `<p class="warn">The attendance was corrected after this was published. The faculty will publish it again.</p>` : ''}`;
   const rows = x.rows.map((r, i) => {
     const id = 'm' + i, b = hl ? band(r[4], thr) : '', isOpen = open.has(id);
     const det = isCons ? `<ul class="subs st">${x.subjects.map((s, j) => { const v = r[5][j]; return `<li><span><b>${esc(s[0])}</b> <small>${esc(s[1])}</small></span><span class="v">${v ? `${esc(v[0])} present · ${esc(v[1])} absent · <b>${pct(v[2])}</b>` : '<small>no class held</small>'}</span></li>`; }).join('')}</ul>`
@@ -189,9 +191,9 @@ function termHtml(u, isCons) {
   if (!p) return `<div class="card empty"><b>Not published yet.</b><br>${isCons ? 'The Class Teacher' : 'The faculty'} publishes the attendance month by month.</div>`;
   const thr = p.thr, hl = isCons || !D.aggregate;
   const top = `<p class="sum"><b>Whole term</b> · ${esc(day(p.from || (D.term && D.term.start)))} to ${esc(day(p.upto))}${p.held != null ? ` · ${esc(p.held)} class${p.held === 1 ? '' : 'es'} held` : ''}<br>
-    <small>Up to ${esc(p.label)}, published ${esc(when(p.at))} by ${esc(p.by)}</small></p>
+    <small>Up to ${esc(p.label)}, published ${pubd(p)}</small></p>
     ${p.note ? `<p class="note" style="margin:0 0 10px">${esc(p.note)}</p>` : ''}
-    ${p.changed ? `<p class="warn">The attendance was corrected after this was published. ${isCons ? 'The Class Teacher' : 'The faculty'} will publish it again.</p>` : ''}
+    ${p.changed && !isCons ? `<p class="warn">The attendance was corrected after this was published. The faculty will publish it again.</p>` : ''}
     ${p.error ? '<p class="warn">This register could not be read when it was published.</p>' : ''}`;
   const rows = p.rows.map((r, i) => {
     const id = 't' + i, b = hl ? band(r[4], thr) : '', isOpen = open.has(id);
