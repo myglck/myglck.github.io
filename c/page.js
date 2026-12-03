@@ -117,7 +117,7 @@ function listHtml() {
   const row = (v, code, name, who, u) => {
     const on = live(u), st = on ? upto(u) : 'Not published yet', l = lastUpd(u);
     return `<li><button class="srow${on ? '' : ' off'}" data-v="${v}"><span class="sc">${esc(code)}${l && isNew(l.at) ? '<b class="new">New</b>' : ''}</span><span class="sn">${esc(name)}</span>
-      ${who ? `<span class="sf">${esc(who)}</span>` : ''}<span class="ss">${on ? '<i class="ok" aria-hidden="true">✓</i>' : ''}${esc(st)}${v !== 'cons' && u.pub && u.pub.changed ? ' · being corrected' : ''}</span>
+      ${who ? `<span class="sf">${esc(who)}</span>` : ''}<span class="ss">${on ? '<i class="ok" aria-hidden="true">✓</i>' : ''}${esc(st)}</span>
       ${l ? `<span class="su">Updated ${esc(when(l.at))} · ${esc(l.what)}</span>` : ''}</button></li>`;
   };
   // The latest updates first; subjects with nothing published after them, in code order.
